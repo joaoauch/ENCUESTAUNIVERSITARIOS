@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conecta & Parcha - Encuesta de Actividades Universitarias</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts & GTA Pricedown Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Bebas+Neue&family=Russo+One&display=swap">
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/pricedown">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gta: ['Pricedown', 'Russo One', 'Bebas Neue', 'sans-serif'],
+                    },
+                    colors: {
+                        spidey: {
+                            red: '#e62429',
+                            darkRed: '#990000',
+                            blue: '#0066ff',
+                            darkBlue: '#002699',
+                            yellow: '#ffcc00',
+                            dark: '#0a0c14',
+                            cardBg: '#121624',
+                            border: '#1f293d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(rgba(230, 36, 41, 0.15) 1px, transparent 0),
+                radial-gradient(rgba(0, 102, 255, 0.15) 1px, #07090e 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            color: #f1f5f9;
+        }
+
+        .font-gta {
+            font-family: 'Pricedown', 'Russo One', 'Bebas Neue', impact, sans-serif;
+            letter-spacing: 1px;
+        }
+
+        /* Comic box hard shadows and borders */
+        .comic-box {
+            border: 3px solid #000000;
+            box-shadow: 5px 5px 0px #000000;
+        }
+
+        .comic-box-sm {
+            border: 2px solid #000000;
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .comic-button-red {
+            background-color: #e62429;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.1s ease-in-out;
+        }
+        .comic-button-red:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #000;
+            background-color: #ff2a30;
+        }
+        .comic-button-red:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .comic-button-blue {
+            background-color: #0066ff;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.1s ease-in-out;
+        }
+        .comic-button-blue:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #000;
+            background-color: #1a75ff;
+        }
+
+        .comic-card-selected {
+            border-color: #ffcc00 !important;
+            box-shadow: 6px 6px 0px #e62429 !important;
+            background-color: #1a2238 !important;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0d111d;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e62429;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen flex flex-col justify-between selection:bg-spidey-red selection:text-white">
+
+    <!-- Background Audio Component -->
+    <audio id="bgAudio" loop preload="auto">
+        <source src="https://raw.githubusercontent.com/joaoauch/MUSICAFAMILIALEGADO/main/Fuego.mp3" type="audio/mpeg">
+        <source src="https://github.com/joaoauch/MUSICAFAMILIALEGADO/raw/main/Fuego.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Header -->
+    <header class="bg-slate-950/90 backdrop-blur-md border-b-4 border-spidey-red sticky top-0 z-30 shadow-2xl">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 comic-box-sm bg-spidey-red flex items-center justify-center text-spidey-yellow font-extrabold text-2xl transform -rotate-3">
+                    <i class="fa-solid fa-spider"></i>
+                </div>
+                <div>
+                    <h1 class="font-gta text-2xl md:text-3xl tracking-wider text-white drop-shadow-[0_2px_2px_rgba(230,36,41,0.8)] leading-none">
+                        PARCHANDO BOGOTÁ
+                    </h1>
+                    <p class="text-[11px] text-spidey-yellow font-bold uppercase tracking-widest mt-0.5">
+                        <i class="fa-solid fa-location-dot me-1"></i>Comunidad Universitaria
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Music Control Toggle Button -->
+            <button id="musicToggleBtn" onclick="toggleAudio()" class="comic-box-sm bg-slate-900 hover:bg-slate-800 text-spidey-yellow px-3 py-1.5 rounded-none font-bold text-xs flex items-center gap-2 transition">
+                <i id="musicIcon" class="fa-solid fa-compact-disc fa-spin text-spidey-red text-base"></i>
+                <span id="musicStatusText" class="hidden sm:inline font-gta text-sm tracking-wide">MÚSICA: ON</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-6 flex-grow w-full">
+        
+        <!-- Hero & Intro Banner (Comic Style) -->
+        <div class="comic-box bg-slate-900 rounded-none p-6 md:p-8 text-white mb-8 relative overflow-hidden bg-gradient-to-r from-slate-950 via-spidey-darkBlue/40 to-slate-950">
+            <div class="absolute right-0 top-0 w-32 h-32 bg-spidey-red/20 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="relative z-10">
+                <div class="inline-block px-3 py-1 bg-spidey-yellow text-slate-950 font-gta text-lg tracking-wider comic-box-sm mb-3 transform -rotate-1">
+                    <i class="fa-solid fa-bolt me-1"></i> ¡TU OPINIÓN MANDA!
+                </div>
+                <h2 class="font-gta text-3xl md:text-5xl text-white tracking-wide uppercase mb-4 text-shadow-lg leading-none">
+                    ¿A CUÁL DE ESTOS PARCHES O ACTIVIDADES IRÍAS?
+                </h2>
+                
+                <!-- Propósito Evangelizador explícito e integrado de forma amigable -->
+                <div class="comic-box-sm bg-slate-950/80 p-4 text-sm md:text-base leading-relaxed text-slate-200 border-l-4 border-l-spidey-red">
+                    <p class="mb-2">
+                        <strong class="text-spidey-yellow font-bold uppercase">¡Sinceridad total!</strong> Queremos armar parches reales para universitarios en Bogotá.
+                    </p>
+                    <p class="text-slate-300">
+                        Todas estas iniciativas están pensadas para <strong>compartir, aprender, pasar un rato Bacano entre amigos y, al mismo tiempo, tener un espacio de conexión con Dios</strong> desde temas cotidianos de la vida real (relaciones, carrera, valores, dudas y propósito).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Info Form -->
+        <div class="comic-box bg-spidey-cardBg p-6 mb-8">
+            <h3 class="font-gta text-2xl text-spidey-yellow mb-4 flex items-center gap-2 border-b border-slate-800 pb-2">
+                <i class="fa-solid fa-id-card text-spidey-red"></i>
+                1. DATOS DE REGISTRO
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-spidey-yellow uppercase tracking-wider mb-1">Nombre completo *</label>
+                    <input type="text" id="userName" placeholder="Ej: Camilo Andrés / Sofía" 
+                        class="w-full px-4 py-2.5 bg-slate-950 text-white comic-box-sm border-slate-700 focus:border-spidey-red focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-spidey-yellow uppercase tracking-wider mb-1">Edad *</label>
+                    <input type="number" id="userAge" min="15" max="99" placeholder="Ej: 20" 
+                        class="w-full px-4 py-2.5 bg-slate-950 text-white comic-box-sm border-slate-700 focus:border-spidey-red focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-spidey-yellow uppercase tracking-wider mb-1">Universidad / Carrera (Opcional)</label>
+                    <input type="text" id="userUni" placeholder="Ej: Javeriana - Psicología" 
+                        class="w-full px-4 py-2.5 bg-slate-950 text-white comic-box-sm border-slate-700 focus:border-spidey-red focus:outline-none text-sm">
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-bold text-spidey-yellow uppercase tracking-wider mb-1">Número de WhatsApp / Celular (Opcional)</label>
+                    <input type="tel" id="userPhone" placeholder="Ej: 3001234567" 
+                        class="w-full px-4 py-2.5 bg-slate-950 text-white comic-box-sm border-slate-700 focus:border-spidey-red focus:outline-none text-sm">
+                </div>
+            </div>
+
+            <!-- Authorization checkbox -->
+            <div class="pt-3 border-t border-slate-800 flex items-start gap-2.5">
+                <input type="checkbox" id="userConsent" checked class="mt-1 w-4 h-4 accent-spidey-red cursor-pointer">
+                <label for="userConsent" class="text-xs text-slate-300 font-medium cursor-pointer leading-tight">
+                    Autorizo que me contacten vía WhatsApp para invitarme cuando se realicen estas u otras actividades de la comunidad universitaria.
+                </label>
+            </div>
+        </div>
+
+        <!-- Activity Section -->
+        <div class="mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="font-gta text-2xl text-spidey-yellow flex items-center gap-2">
+                        <i class="fa-solid fa-fire text-spidey-red"></i>
+                        2. ELIGE TUS ACTIVIDADES FAVORITAS
+                    </h3>
+                    <p class="text-xs text-slate-400">Puedes seleccionar varias opciones</p>
+                </div>
+                
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap gap-1.5" id="categoryFilters">
+                    <!-- Dynamic categories injected by JS -->
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="activitiesGrid">
+                <!-- Activity cards dynamically generated by JS -->
+            </div>
+        </div>
+
+        <!-- Custom Option Card -->
+        <div class="comic-box bg-slate-900 p-5 mb-8 border-l-4 border-l-spidey-yellow">
+            <div class="flex items-start gap-3">
+                <input type="checkbox" id="customOptionCheckbox" onchange="toggleCustomOptionInput()" 
+                    class="mt-1 w-5 h-5 accent-spidey-yellow cursor-pointer">
+                <div class="flex-1">
+                    <label for="customOptionCheckbox" class="font-gta text-xl text-spidey-yellow cursor-pointer block tracking-wide">
+                        <i class="fa-solid fa-lightbulb text-spidey-yellow me-1"></i> PROPÓN TU PROPIA OPCIÓN ("OTRA ACTIVIDAD")
+                    </label>
+                    <p class="text-xs text-slate-300 mt-0.5">¿Tienes alguna idea genial para parchear que quieras proponernos?</p>
+                    
+                    <div id="customOptionContainer" class="hidden mt-3">
+                        <textarea id="customOptionText" rows="2" placeholder="Escribe aquí tu propuesta o idea de parche..." 
+                            class="w-full px-3 py-2 comic-box-sm bg-slate-950 text-white border-slate-700 focus:border-spidey-yellow outline-none text-sm"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Footer Card -->
+        <div class="comic-box bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white p-6 text-center relative">
+            <h3 class="font-gta text-3xl text-spidey-yellow mb-2 tracking-wide uppercase">¡LISTO PARA MANDAR TU VOTACIÓN!</h3>
+            <p class="text-xs text-slate-300 mb-5 max-w-md mx-auto">
+                Al presionar el botón se abrirá WhatsApp con tus respuestas estructuradas para enviárnoslas directamente al <strong class="text-spidey-yellow">+57 3054063556</strong>.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-md mx-auto">
+                <button onclick="submitToWhatsApp()" class="w-full comic-button-red font-gta text-xl tracking-wider py-3.5 px-6 text-white uppercase flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
+                    <span>ENVIAR POR WHATSAPP</span>
+                </button>
+                <button onclick="previewSummaryModal()" class="w-full sm:w-auto comic-button-blue font-gta text-lg tracking-wider py-3.5 px-4 text-white uppercase flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>VER RESUMEN</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-950 text-slate-500 text-xs text-center py-6 border-t-2 border-slate-900 mt-12 font-mono">
+        <p>COMUNIDAD UNIVERSITARIA BOGOTÁ &bull; MODO NOCHE &bull; 2026</p>
+    </footer>
+
+    <!-- Summary Preview Modal -->
+    <div id="previewModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="comic-box bg-slate-900 max-w-lg w-full p-6 text-white">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
+                <h3 class="font-gta text-2xl text-spidey-yellow flex items-center gap-2">
+                    <i class="fa-solid fa-message text-spidey-red"></i> VISTA PREVIA DEL MENSAJE
+                </h3>
+                <button onclick="togglePreviewModal()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="bg-slate-950 text-emerald-400 font-mono text-xs p-4 comic-box-sm mb-4 overflow-x-auto whitespace-pre-wrap max-h-60 custom-scrollbar border-slate-800" id="previewTextContent">
+                <!-- Injected via JS -->
+            </div>
+            <div class="flex justify-end gap-3">
+                <button onclick="copyMessageToClipboard()" class="comic-button-blue text-xs font-bold py-2 px-3 text-white uppercase flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> Copiar
+                </button>
+                <button onclick="submitToWhatsApp()" class="comic-button-red text-xs font-bold py-2 px-4 text-white uppercase flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i> Ir a WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification System -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none comic-box bg-slate-950 text-white px-4 py-3 border-spidey-red flex items-center gap-3">
+        <div id="toastIcon" class="text-spidey-yellow text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div id="toastMessage" class="text-xs font-bold uppercase tracking-wide"></div>
+    </div>
+
+    <script>
+        // Target WhatsApp phone number fixed for Colombia: +57 3054063556
+        const targetPhoneNumber = "573054063556";
+
+        // Audio state control
+        let audioPlaying = false;
+        const audio = document.getElementById('bgAudio');
+
+        // Play audio on first user click if autoplay was blocked by browser policies
+        function initAudioOnInteraction() {
+            if (!audioPlaying) {
+                audio.play().then(() => {
+                    audioPlaying = true;
+                    updateAudioUI();
+                }).catch(err => {
+                    // Autoplay blocked until gesture
+                });
+            }
+        }
+
+        document.addEventListener('click', initAudioOnInteraction, { once: true });
+        document.addEventListener('touchstart', initAudioOnInteraction, { once: true });
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    audioPlaying = true;
+                    updateAudioUI();
+                    showToast("Música activada 🎵", "success");
+                }).catch(err => console.log(err));
+            } else {
+                audio.pause();
+                audioPlaying = false;
+                updateAudioUI();
+                showToast("Música pausada 🔇", "warning");
+            }
+        }
+
+        function updateAudioUI() {
+            const icon = document.getElementById('musicIcon');
+            const statusText = document.getElementById('musicStatusText');
+            if (!audio.paused) {
+                icon.className = "fa-solid fa-compact-disc fa-spin text-spidey-red text-base";
+                statusText.innerText = "MÚSICA: ON";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500 text-base";
+                statusText.innerText = "MÚSICA: OFF";
+            }
+        }
+
+        // Formulated list of activities based on notes provided
+        const activitiesData = [
+            {
+                id: "alpha_session",
+                title: "Noche de Cena, Cine & Debate Libre",
+                category: "Convivencia",
+                badge: "Tipo Alpha",
+                icon: "fa-utensils",
+                iconBg: "bg-amber-500/20 text-amber-400 border-amber-500/40",
+                description: "Ver un video corto sobre preguntas profundas de la vida, compartir una cena rica y debatir en mesas abiertas sin juzgar a nadie.",
+                divineComponent: "Reflexión espiritual sobre el sentido de la vida."
+            },
+            {
+                id: "sports_finance",
+                title: "Deporte & Finanzas para Universitarios",
+                category: "Deportes",
+                badge: "Fútbol + Taller",
+                icon: "fa-futbol",
+                iconBg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+                description: "Torneo relámpago de fútbol de integración, espacio para 'partir el pan' y taller práctico sobre cómo organizar las finanzas personales siendo joven.",
+                divineComponent: "Principios bíblicos de administración e integración."
+            },
+            {
+                id: "gaming_lounge",
+                title: "Torneo E-Sports & Gaming Lounge",
+                category: "Gaming",
+                badge: "Videojuegos",
+                icon: "fa-gamepad",
+                iconBg: "bg-indigo-500/20 text-indigo-400 border-indigo-500/40",
+                description: "Competencia de consolas (FIFA, Smash, Halo, etc.), snacks, ambiente chill y tiempo de conversación relajada para hacer amigos.",
+                divineComponent: "Comunidad sana y bienvenida inclusiva."
+            },
+            {
+                id: "catholic_dating",
+                title: "Noviazgo con Propósito (sin morir en el intento)",
+                category: "Relaciones",
+                badge: "Charla & Taller",
+                icon: "fa-heart",
+                iconBg: "bg-rose-500/20 text-rose-400 border-rose-500/40",
+                description: "Diálogo abierto y sincero sobre afectividad, límites, noviazgo, cómo elegir pareja y fe en las relaciones amorosas hoy en día.",
+                divineComponent: "Visión cristiana del amor, la pureza y las relaciones."
+            },
+            {
+                id: "women_workshop",
+                title: "Encuentro Creativo para Mujeres",
+                category: "Estilo de vida",
+                badge: "Cocina / Maquillaje",
+                icon: "fa-wand-magic-sparkles",
+                iconBg: "bg-pink-500/20 text-pink-400 border-pink-500/40",
+                description: "Taller práctico de cocina rápida o automaquillaje, combinado con un café dinámico sobre amor propio, identidad y preguntas de la vida.",
+                divineComponent: "Identidad y valor personal a los ojos de Dios."
+            },
+            {
+                id: "worship_music",
+                title: "Noche de Música en Vivo & Testimonios",
+                category: "Espiritualidad",
+                badge: "Música & Oración",
+                icon: "fa-music",
+                iconBg: "bg-purple-500/20 text-purple-400 border-purple-500/40",
+                description: "Banda de música en vivo, espacio de oración contemporánea e historias de vida inspiradoras contadas por otros universitarios.",
+                divineComponent: "Encuentro personal de fe y adoración."
+            },
+            {
+                id: "social_volunteering",
+                title: "Jornada de Voluntariado por Bogotá",
+                category: "Servicio",
+                badge: "Impacto Social",
+                icon: "fa-hand-holding-heart",
+                iconBg: "bg-teal-500/20 text-teal-400 border-teal-500/40",
+                description: "Salida de impacto social con fundaciones aliadas para apoyar a comunidades vulnerables, conectar voluntarios y transformar realidades.",
+                divineComponent: "Fe en acción y servicio al prójimo."
+            },
+            {
+                id: "entrepreneurship_lab",
+                title: "Taller de Emprendimiento e Impacto Social",
+                category: "Servicio",
+                badge: "Share You",
+                icon: "fa-lightbulb",
+                iconBg: "bg-amber-500/20 text-amber-400 border-amber-500/40",
+                description: "Espacio de ideación para conectar universitarios emprendedores con causas sociales y proyectos que generen valor real a la sociedad.",
+                divineComponent: "Propósito de vida y llamados vocacionales."
+            },
+            {
+                id: "debate_forum",
+                title: "Mesa de Debate: 'Tu Opinión Cuenta'",
+                category: "Debate",
+                badge: "Foro Abierto",
+                icon: "fa-comments",
+                iconBg: "bg-blue-500/20 text-blue-400 border-blue-500/40",
+                description: "Debates guiados sobre dilemas éticos, ciencia vs fe, cultura y sociedad donde todas las posturas son escuchadas con respeto.",
+                divineComponent: "Búsqueda honesta de la Verdad y diálogo respetuoso."
+            },
+            {
+                id: "experiential_journey",
+                title: "Experiencia Inmersiva: 'Identidad y Pertenencia'",
+                category: "Espiritualidad",
+                badge: "Taller Vivencial",
+                icon: "fa-compass",
+                iconBg: "bg-cyan-500/20 text-cyan-400 border-cyan-500/40",
+                description: "Dinámicas de experiencia donde se abordan temas como el vacío, la búsqueda de propósito, el sentirse incluido y aceptado.",
+                divineComponent: "El amor incondicional de Dios y la comunidad."
+            }
+        ];
+
+        // Categories list for filtering
+        const categories = ["Todos", "Convivencia", "Deportes", "Gaming", "Relaciones", "Estilo de vida", "Espiritualidad", "Servicio", "Debate"];
+
+        let currentCategory = "Todos";
+        let selectedActivityIds = new Set();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategoryFilters();
+            renderActivities();
+            
+            // Try auto-playing audio on load
+            audio.play().then(() => {
+                audioPlaying = true;
+                updateAudioUI();
+            }).catch(() => {
+                // Audio will play on first touch/click
+            });
+        });
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat}')" 
+                    class="px-2.5 py-1 comic-box-sm font-gta tracking-wider text-xs transition ${
+                        currentCategory === cat 
+                        ? 'bg-spidey-red text-white' 
+                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    }">
+                    ${cat.toUpperCase()}
+                </button>
+            `).join('');
+        }
+
+        function setCategory(category) {
+            currentCategory = category;
+            renderCategoryFilters();
+            renderActivities();
+        }
+
+        function renderActivities() {
+            const grid = document.getElementById('activitiesGrid');
+            const filtered = currentCategory === "Todos" 
+                ? activitiesData 
+                : activitiesData.filter(a => a.category === currentCategory);
+
+            grid.innerHTML = filtered.map(act => {
+                const isSelected = selectedActivityIds.has(act.id);
+                return `
+                    <div onclick="toggleActivity('${act.id}')" 
+                        class="comic-box p-5 transition-all cursor-pointer select-none flex flex-col justify-between ${
+                            isSelected 
+                            ? 'comic-card-selected' 
+                            : 'bg-spidey-cardBg hover:border-slate-600'
+                        }">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 border border-slate-700 ${act.iconBg} flex items-center justify-center text-sm font-bold shadow-sm">
+                                        <i class="fa-solid ${act.icon}"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-spidey-yellow bg-slate-950 px-2 py-0.5 border border-slate-800">${act.badge}</span>
+                                        <h4 class="font-gta text-xl text-white tracking-wide mt-0.5 leading-snug">${act.title}</h4>
+                                    </div>
+                                </div>
+                                <div class="w-6 h-6 comic-box-sm flex items-center justify-center text-xs transition ${
+                                    isSelected ? 'bg-spidey-yellow text-slate-950 font-bold' : 'bg-slate-950 border-slate-700 text-transparent'
+                                }">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">${act.description}</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800/80 flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
+                            <i class="fa-solid fa-seedling text-emerald-400 me-0.5"></i>
+                            <span>${act.divineComponent}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleActivity(id) {
+            if (selectedActivityIds.has(id)) {
+                selectedActivityIds.delete(id);
+            } else {
+                selectedActivityIds.add(id);
+            }
+            renderActivities();
+        }
+
+        function toggleCustomOptionInput() {
+            const checkbox = document.getElementById('customOptionCheckbox');
+            const container = document.getElementById('customOptionContainer');
+            if (checkbox.checked) {
+                container.classList.remove('hidden');
+                document.getElementById('customOptionText').focus();
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function generateMessageText() {
+            const name = document.getElementById('userName').value.trim();
+            const age = document.getElementById('userAge').value.trim();
+            const uni = document.getElementById('userUni').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const consent = document.getElementById('userConsent').checked;
+            const isCustomChecked = document.getElementById('customOptionCheckbox').checked;
+            const customText = document.getElementById('customOptionText').value.trim();
+
+            let message = `*RESPUESTAS ENCUESTA ACTIVIDADES UNIVERSITARIAS*\n`;
+            message += `----------------------------------------\n`;
+            message += `👤 *Nombre:* ${name || 'Anónimo'}\n`;
+            if (age) message += `🎂 *Edad:* ${age} años\n`;
+            if (uni) message += `🎓 *Universidad/Carrera:* ${uni}\n`;
+            if (phone) message += `📱 *Celular de contacto:* ${phone}\n`;
+            message += `✅ *Autoriza invitación por WhatsApp:* ${consent ? 'SÍ' : 'NO'}\n`;
+            message += `\n🎯 *Actividades seleccionadas:*\n`;
+
+            if (selectedActivityIds.size === 0 && (!isCustomChecked || !customText)) {
+                message += `_(Ninguna seleccionada todavía)_\n`;
+            } else {
+                let count = 1;
+                selectedActivityIds.forEach(id => {
+                    const act = activitiesData.find(a => a.id === id);
+                    if (act) {
+                        message += `${count}. *${act.title}* (${act.badge})\n`;
+                        count++;
+                    }
+                });
+
+                if (isCustomChecked && customText) {
+                    message += `${count}. *Propuesta propia (Otra actividad):* "${customText}"\n`;
+                }
+            }
+
+            message += `\n💬 _Enviado desde la encuesta de actividades Bogotá_`;
+            return message;
+        }
+
+        function submitToWhatsApp() {
+            const name = document.getElementById('userName').value.trim();
+            const age = document.getElementById('userAge').value.trim();
+            const isCustomChecked = document.getElementById('customOptionCheckbox').checked;
+            const customText = document.getElementById('customOptionText').value.trim();
+
+            if (!name) {
+                showToast("Por favor escribe tu nombre.", "error");
+                document.getElementById('userName').focus();
+                return;
+            }
+
+            if (!age) {
+                showToast("Por favor ingresa tu edad.", "error");
+                document.getElementById('userAge').focus();
+                return;
+            }
+
+            if (selectedActivityIds.size === 0 && (!isCustomChecked || !customText)) {
+                showToast("Selecciona al menos una actividad o propone una.", "warning");
+                return;
+            }
+
+            const rawMessage = generateMessageText();
+            const encodedMessage = encodeURIComponent(rawMessage);
+            const whatsappUrl = `https://wa.me/${targetPhoneNumber}?text=${encodedMessage}`;
+
+            showToast("Redirigiendo a WhatsApp...", "success");
+            setTimeout(() => {
+                window.open(whatsappUrl, '_blank');
+            }, 600);
+        }
+
+        function previewSummaryModal() {
+            const text = generateMessageText();
+            document.getElementById('previewTextContent').innerText = text;
+            togglePreviewModal();
+        }
+
+        function togglePreviewModal() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function copyMessageToClipboard() {
+            const text = generateMessageText();
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("Mensaje copiado al portapapeles", "success");
+            } catch (err) {
+                showToast("No se pudo copiar automáticamente", "error");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMessage.innerText = msg;
+
+            if (type === "success") {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+            } else if (type === "warning") {
+                toastIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-spidey-yellow"></i>`;
+            } else {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-spidey-red"></i>`;
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
